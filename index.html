@@ -7,310 +7,454 @@
 
 <style>
 body{
-  margin:0;
-  font-family:Arial, sans-serif;
-  background:#fff;
-  text-align:center;
+    margin:0;
+    font-family:Arial,sans-serif;
+    background:#fff;
+    text-align:center;
 }
 
-/* START */
-#startScreen{
-  height:100vh;
-  display:flex;
-  flex-direction:column;
-  justify-content:center;
-  align-items:center;
+#startScreen,
+#ranking,
+#final{
+    min-height:100vh;
+    display:flex;
+    flex-direction:column;
+    justify-content:center;
+    align-items:center;
+    padding:20px;
+    box-sizing:border-box;
 }
-#startScreen img{width:160px;margin:15px 0;}
-input{padding:12px;font-size:16px;width:80%;max-width:300px;}
+
+#game{
+    display:none;
+}
+
+img{
+    max-width:160px;
+    height:auto;
+}
+
+input{
+    padding:12px;
+    font-size:16px;
+    width:80%;
+    max-width:300px;
+    box-sizing:border-box;
+}
+
 button{
-  padding:12px 25px;
-  font-size:16px;
-  background:red;
-  color:#fff;
-  border:none;
-  cursor:pointer;
-  margin-top:10px;
+    padding:12px 25px;
+    font-size:16px;
+    background:red;
+    color:white;
+    border:none;
+    cursor:pointer;
+    margin-top:10px;
+    border-radius:6px;
 }
 
-/* GAME */
-#game{display:none;}
-#score{font-weight:bold;margin:10px;}
+#scoreDisplay{
+    font-weight:bold;
+    margin:10px;
+}
 
 #board{
-  display:grid;
-  grid-template-columns:repeat(5,1fr);
-  gap:5px;
-  padding:10px;
+    display:grid;
+    grid-template-columns:repeat(5,1fr);
+    gap:5px;
+    padding:10px;
 }
 
 .category{
-  background:#000;
-  color:#fff;
-  padding:10px;
-  font-weight:bold;
+    background:black;
+    color:white;
+    padding:10px;
+    font-weight:bold;
+    font-size:14px;
 }
 
 .btn{
-  background:red;
-  color:#fff;
-  padding:15px;
-  cursor:pointer;
-  font-weight:bold;
+    background:red;
+    color:white;
+    padding:15px 5px;
+    font-weight:bold;
+    cursor:pointer;
+    border-radius:4px;
 }
+
 .btn.used{
-  background:#e0e0e0;
-  color:#000;
-  cursor:default;
+    background:#d9d9d9;
+    color:black;
+    cursor:default;
 }
 
-/* MODAL */
 #modal{
-  position:fixed;
-  inset:0;
-  background:rgba(0,0,0,.8);
-  display:none;
-  align-items:center;
-  justify-content:center;
+    position:fixed;
+    inset:0;
+    background:rgba(0,0,0,.8);
+    display:none;
+    justify-content:center;
+    align-items:center;
+    padding:15px;
+    box-sizing:border-box;
 }
+
 #modalContent{
-  background:#fff;
-  padding:20px;
-  width:90%;
-  max-width:420px;
+    background:white;
+    width:100%;
+    max-width:450px;
+    padding:20px;
+    border-radius:8px;
 }
+
 .option{
-  border:1px solid #000;
-  padding:10px;
-  margin:6px 0;
-  cursor:pointer;
+    border:1px solid #000;
+    padding:10px;
+    margin:6px 0;
+    cursor:pointer;
+    border-radius:4px;
 }
-.correct{background:#4CAF50;color:#fff;}
-.wrong{background:#f44336;color:#fff;}
-#feedback{font-weight:bold;margin:10px 0;}
-#closeBtn{display:none;}
 
-/* RANKING */
-#ranking{
-  display:none;
-  height:100vh;
-  flex-direction:column;
-  justify-content:center;
-  align-items:center;
+.correct{
+    background:#4CAF50;
+    color:white;
 }
-#ranking img{width:140px;margin-bottom:15px;}
 
-/* FINAL */
+.wrong{
+    background:#f44336;
+    color:white;
+}
+
+#feedback{
+    margin-top:10px;
+    font-weight:bold;
+}
+
+#closeBtn{
+    display:none;
+}
+
+#ranking,
 #final{
-  display:none;
-  height:100vh;
-  flex-direction:column;
-  justify-content:center;
-  align-items:center;
+    display:none;
 }
-#final img{width:160px;margin-bottom:20px;}
+
+@media(max-width:768px){
+
+    #board{
+        gap:3px;
+    }
+
+    .category{
+        font-size:11px;
+        padding:8px 3px;
+    }
+
+    .btn{
+        padding:12px 0;
+        font-size:14px;
+    }
+}
 </style>
 </head>
 
 <body>
 
-<!-- START -->
 <div id="startScreen">
-  <h1>Experiencia Lear</h1>
-  <img src="logo.png">
-  <input id="nameInput" placeholder="Escribe tu nombre">
-  <button onclick="startGame()">Iniciar</button>
+    <h1>Experiencia Lear</h1>
+    <img src="logo.png" alt="Lear">
+    <input id="nameInput" placeholder="Escribe tu nombre">
+    <button id="startBtn">Iniciar</button>
 </div>
 
-<!-- GAME -->
 <div id="game">
-  <h2 id="welcome"></h2>
-  <div id="score">Puntaje: 0</div>
 
-  <div id="board">
-    <div class="category">¿Quién eres?</div>
-    <div class="category">Lear</div>
-    <div class="category">Trabajo</div>
-    <div class="category">Inclusión</div>
-    <div class="category">Tu futuro</div>
+    <h2 id="welcome"></h2>
 
-    <script>
-      const board=document.currentScript.parentElement;
-      const map=[
-        [0,4,8,12,16],
-        [1,5,9,13,17],
-        [2,6,10,14,18],
-        [3,7,11,15,19]
-      ];
-      map.forEach((row,i)=>{
-        row.forEach(idx=>{
-          const d=document.createElement("div");
-          d.className="btn";
-          d.innerText=(i+1)*100;
-          d.onclick=()=>openQ(d,idx,(i+1)*100);
-          board.appendChild(d);
-        });
-      });
-    </script>
-  </div>
+    <div id="scoreDisplay">
+        Puntaje: 0
+    </div>
 
-  <button id="rankingBtn" style="display:none" onclick="showRanking()">Ranking</button>
+    <div id="board"></div>
+
+    <button id="rankingBtn" style="display:none;">
+        Ranking
+    </button>
+
 </div>
 
-<!-- MODAL -->
 <div id="modal">
-  <div id="modalContent">
-    <h3 id="question"></h3>
-    <div id="options"></div>
-    <div id="feedback"></div>
-    <button id="closeBtn" onclick="closeModal()">Regresar</button>
-  </div>
+    <div id="modalContent">
+        <h3 id="question"></h3>
+        <div id="options"></div>
+        <div id="feedback"></div>
+        <button id="closeBtn">Regresar</button>
+    </div>
 </div>
 
-<!-- RANKING -->
 <div id="ranking">
-  <img src="logo.png">
-  <h2>Ranking</h2>
-  <p id="rankData"></p>
-  <button onclick="showFinal()">Continuar</button>
+    .png" alt="Lear">
+    <h2>Ranking</h2>
+    <p id="rankData"></p>
+    <button id="continueBtn">Continuar</button>
 </div>
 
-<!-- FINAL -->
 <div id="final">
-  <img src="logo.png">
-  <h2>
-    Sé inclusivo<br><br>
-    Sé innovador<br><br>
-    Obtén resultados de la manera correcta
-  </h2>
+    <img src="logo.png" alt="Lear">
+
+    <h2>
+        Sé inclusivo
+        <br><br>
+        Sé innovador
+        <br><br>
+        Obtén resultados de la manera correcta
+    </h2>
 </div>
 
 <script>
-let name="",score=0,corrects=0,wrong=0,used=0;
-let currentBtn,currentPts,answered=false;
 
-/* Mezclador de opciones */
-function shuffle(arr){
-  return arr.map(v=>({v,sort:Math.random()}))
-            .sort((a,b)=>a.sort-b.sort)
-            .map(({v})=>v);
-}
+const categories = [
+    "¿Quién eres?",
+    "Lear",
+    "Trabajo",
+    "Inclusión",
+    "Tu futuro"
+];
 
-const questions=[
-/* CATEGORÍA 1 – TODAS CORRECTAS */
+let playerName = "";
+let totalScore = 0;
+let corrects = 0;
+let wrong = 0;
+let used = 0;
+
+let currentBtn;
+let currentPts;
+let answered = false;
+
+const startScreen = document.getElementById("startScreen");
+const game = document.getElementById("game");
+const nameInput = document.getElementById("nameInput");
+const welcome = document.getElementById("welcome");
+const board = document.getElementById("board");
+const scoreDisplay = document.getElementById("scoreDisplay");
+
+const modal = document.getElementById("modal");
+const question = document.getElementById("question");
+const options = document.getElementById("options");
+const feedback = document.getElementById("feedback");
+const closeBtn = document.getElementById("closeBtn");
+
+const rankingBtn = document.getElementById("rankingBtn");
+const ranking = document.getElementById("ranking");
+const rankData = document.getElementById("rankData");
+
+const final = document.getElementById("final");
+
+const questions = [
+
 {q:"¿Qué te gusta hacer en tu tiempo libre?",o:["Aprender","Deporte","Familia","Descansar","Todo"],c:-1},
 {q:"¿Qué te motiva?",o:["Crecimiento","Estabilidad","Aprender","Familia","Todo"],c:-1},
 {q:"¿Cómo te defines?",o:["Responsable","Creativo","Constante","Aprendiz","Todo"],c:-1},
 {q:"¿Qué valoras?",o:["Ambiente","Horario","Prestaciones","Ubicación","Todo"],c:-1},
 
-/* CATEGORÍA 2 – LEAR */
 {q:"¿En cuántos países tiene presencia Lear?",o:["Más de 37","20","15","10","5"],c:0},
 {q:"¿Qué produce Lear?",o:["Asientos y sistemas eléctricos","Motores","Llantas","Frenos","Baterías"],c:0},
-{q:"¿Cómo se identifica principalmente el logo de Lear?",o:[
-  "Con el nombre LEAR en mayúsculas",
-  "Con un símbolo de engrane",
-  "Con un rayo eléctrico",
-  "Con un auto completo",
-  "Con un escudo"
-],c:0},
+{q:"¿Cómo se identifica principalmente el logo de Lear?",o:["Con el nombre LEAR en mayúsculas","Con un símbolo de engrane","Con un rayo eléctrico","Con un auto completo","Con un escudo"],c:0},
 {q:"¿Cuáles son los colores representativos de Lear?",o:["Rojo y negro","Azul","Verde","Gris","Naranja"],c:0},
 
-/* CATEGORÍA 3 – TRABAJO */
 {q:"Ante una duda en el trabajo, ¿qué haces?",o:["Pregunto","Improviso","Ignoro","Espero","Me voy"],c:0},
 {q:"El trabajo en equipo se basa en:",o:["Comunicación","Competencia","Velocidad","Autoridad","Silencio"],c:0},
 {q:"Si cometes un error, ¿qué haces?",o:["Corrijo","Culpo","Ignoro","Me voy","Espero"],c:0},
 {q:"Actitud más valorada en Lear:",o:["Responsabilidad","Presión","Silencio","Individualismo","Miedo"],c:0},
 
-/* CATEGORÍA 4 – INCLUSIÓN */
 {q:"¿Qué es inclusión?",o:["Respeto","Moda","Obligación","Favor","Regla"],c:0},
 {q:"La diversidad ayuda a:",o:["Mejorar resultados","Complicar","Moda","Nada","Costo"],c:0},
 {q:"Un buen ambiente laboral es:",o:["Respeto","Miedo","Presión","Silencio","Control"],c:0},
 {q:"Lear promueve principalmente:",o:["Equidad","Favoritismo","Jerarquía","Competencia","Control"],c:0},
 
-/* CATEGORÍA 5 – TODAS CORRECTAS */
 {q:"¿Qué te gustaría aprender en Lear?",o:["Todo","Habilidades","Procesos","Liderazgo","Oficio"],c:-1},
 {q:"¿Dónde te ves en un año?",o:["Creciendo","Aprendiendo","Estable","Mejor puesto","No sé"],c:-1},
 {q:"¿Qué aportarías a Lear?",o:["Compromiso","Actitud","Equipo","Responsabilidad","Todo"],c:-1},
 {q:"¿Qué te daría orgullo de trabajar aquí?",o:["Logros","Pertenencia","Aprender","Crecimiento","Todo"],c:-1}
+
 ];
 
+function shuffle(arr){
+    return arr.sort(() => Math.random() - 0.5);
+}
+
+function buildBoard(){
+
+    categories.forEach(cat => {
+
+        const div = document.createElement("div");
+        div.className = "category";
+        div.textContent = cat;
+        board.appendChild(div);
+
+    });
+
+    const map = [
+        [0,4,8,12,16],
+        [1,5,9,13,17],
+        [2,6,10,14,18],
+        [3,7,11,15,19]
+    ];
+
+    map.forEach((row,i)=>{
+
+        row.forEach(idx=>{
+
+            const btn=document.createElement("div");
+
+            btn.className="btn";
+            btn.textContent=(i+1)*100;
+
+            btn.addEventListener("click",()=>{
+                openQ(btn,idx,(i+1)*100);
+            });
+
+            board.appendChild(btn);
+
+        });
+
+    });
+
+}
+
 function startGame(){
-  name=nameInput.value.trim();
-  if(!name) return alert("Escribe tu nombre");
-  welcome.innerText="Bienvenido, "+name;
-  startScreen.style.display="none";
-  game.style.display="block";
+
+    playerName=nameInput.value.trim();
+
+    if(!playerName){
+
+        alert("Escribe tu nombre");
+        return;
+
+    }
+
+    welcome.textContent="Bienvenido, "+playerName;
+
+    startScreen.style.display="none";
+    game.style.display="block";
+
 }
 
-function openQ(btn,i,p){
-  if(btn.classList.contains("used")) return;
-  currentBtn=btn;
-  currentPts=p;
-  answered=false;
-  feedback.innerText="";
-  closeBtn.style.display="none";
-  modal.style.display="flex";
+function openQ(btn,index,points){
 
-  const q=questions[i];
-  question.innerText=q.q;
+    if(btn.classList.contains("used")) return;
 
-  let ops=q.o.map((t,idx)=>({t,idx}));
-  ops=shuffle(ops);
+    currentBtn=btn;
+    currentPts=points;
+    answered=false;
 
-  options.innerHTML="";
-  ops.forEach(op=>{
-    const d=document.createElement("div");
-    d.className="option";
-    d.innerText=op.t;
-    d.onclick=()=>check(q.c,op.idx,d);
-    options.appendChild(d);
-  });
+    feedback.textContent="";
+    closeBtn.style.display="none";
+
+    modal.style.display="flex";
+
+    const q=questions[index];
+
+    question.textContent=q.q;
+
+    options.innerHTML="";
+
+    const ops=shuffle(
+        q.o.map((text,idx)=>({text,idx}))
+    );
+
+    ops.forEach(op=>{
+
+        const div=document.createElement("div");
+
+        div.className="option";
+        div.textContent=op.text;
+
+        div.addEventListener("click",()=>{
+            check(q.c,op.idx,div);
+        });
+
+        options.appendChild(div);
+
+    });
+
 }
 
-function check(correct,sel,el){
-  if(answered) return;
-  answered=true;
-  closeBtn.style.display="block";
+function check(correct,selected,element){
 
-  if(correct===-1 || sel===correct){
-    el.classList.add("correct");
-    feedback.innerText="Correcto!";
-    score+=currentPts;
-    corrects++;
-  }else{
-    el.classList.add("wrong");
-    feedback.innerText="Lo siento, incorrecto!";
-    wrong++;
-  }
-  scoreDiv();
+    if(answered) return;
+
+    answered=true;
+
+    closeBtn.style.display="block";
+
+    if(correct===-1 || selected===correct){
+
+        element.classList.add("correct");
+
+        feedback.textContent="¡Correcto!";
+
+        totalScore+=currentPts;
+
+        corrects++;
+
+    }else{
+
+        element.classList.add("wrong");
+
+        feedback.textContent="Lo siento, incorrecto.";
+
+        wrong++;
+
+    }
+
+    scoreDisplay.textContent="Puntaje: "+totalScore;
+
 }
 
 function closeModal(){
-  modal.style.display="none";
-  currentBtn.classList.add("used");
-  used++;
-  if(used===20) rankingBtn.style.display="block";
-}
 
-function scoreDiv(){
-  score.innerText="Puntaje: "+score;
+    modal.style.display="none";
+
+    currentBtn.classList.add("used");
+
+    used++;
+
+    if(used===20){
+        rankingBtn.style.display="inline-block";
+    }
+
 }
 
 function showRanking(){
-  game.style.display="none";
-  ranking.style.display="flex";
-  rankData.innerHTML=`
-    <b>${name}</b><br>
-    Aciertos: ${corrects}<br>
-    Desaciertos: ${wrong}<br>
-    Puntaje: ${score}
-  `;
+
+    game.style.display="none";
+
+    ranking.style.display="flex";
+
+    rankData.innerHTML=
+    "<b>"+playerName+"</b><br>" +
+    "Aciertos: "+corrects+"<br>" +
+    "Desaciertos: "+wrong+"<br>" +
+    "Puntaje: "+totalScore;
+
 }
 
 function showFinal(){
-  ranking.style.display="none";
-  final.style.display="flex";
+
+    ranking.style.display="none";
+
+    final.style.display="flex";
+
 }
+
+document.getElementById("startBtn").addEventListener("click", startGame);
+closeBtn.addEventListener("click", closeModal);
+rankingBtn.addEventListener("click", showRanking);
+document.getElementById("continueBtn").addEventListener("click", showFinal);
+
+buildBoard();
+
 </script>
 
 </body>
